@@ -1,5 +1,7 @@
 # dsh-skill-manager（技能管理大全）
 
+<p align="center"><img src="assets/icon-256.png" width="132" alt="dsh-skill-manager 图标"></p>
+
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/baixiaoyin666/dsh-skill-manager?style=flat-square&color=blue" alt="License"></a>
   <a href="https://github.com/baixiaoyin666/dsh-skill-manager/releases"><img src="https://img.shields.io/github/v/release/baixiaoyin666/dsh-skill-manager?style=flat-square&color=blue" alt="Release"></a>

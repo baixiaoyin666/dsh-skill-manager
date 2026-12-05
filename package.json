@@ -14,7 +14,8 @@
     "./client": {
       "types": "./dist/client/index.d.ts",
       "default": "./dist/client/index.js"
-    }
+    },
+    "./icon": "./assets/icon-512.png"
   },
   "dsh": {
     "bundle": {
@@ -62,6 +63,7 @@
     "skill-manager"
   ],
   "files": [
+    "assets",
     "dist",
     "src",
     "cordis.patch.yml",
