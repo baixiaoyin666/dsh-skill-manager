@@ -1,5 +1,15 @@
 # dsh-skill-manager（技能管理大全）
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/baixiaoyin666/dsh-skill-manager?style=flat-square&color=blue" alt="License"></a>
+  <a href="https://github.com/baixiaoyin666/dsh-skill-manager/releases"><img src="https://img.shields.io/badge/version-0.1.0-blue?style=flat-square" alt="Version"></a>
+  <a href="https://github.com/baixiaoyin666/dsh-skill-manager/stargazers"><img src="https://img.shields.io/github/stars/baixiaoyin666/dsh-skill-manager?style=flat-square" alt="Stars"></a>
+  <img src="https://img.shields.io/badge/DSH-plugin-8a2be2?style=flat-square" alt="DSH plug-in">
+  <img src="https://img.shields.io/badge/platform-web-brightgreen?style=flat-square" alt="Platform">
+  <img src="https://img.shields.io/badge/TypeScript-5.4-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/React-18-61dafb?style=flat-square&logo=react&logoColor=white" alt="React">
+</p>
+
 DSH 技能中心：按来源分级浏览全部 skill，支持启用/禁用模型调用、创建、导入、编辑、删除（删除进可恢复回收站）。
 
 > 基于 [`zhu1090093659/dsh-web`](https://github.com/zhu1090093659/dsh-web)（Apache-2.0）的 skill explorer 架构二次开发。本仓库同样采用 **Apache License 2.0**，修改说明见 [NOTICE](NOTICE)。
