@@ -6,4 +6,6 @@ build/
 .env.*
 .DS_Store
 .trash/
-demo/fixtures/.dsh/dsh-skill-manager/
+
+# demo 运行时数据（由 demo/seed 模板生成）
+demo/fixtures/

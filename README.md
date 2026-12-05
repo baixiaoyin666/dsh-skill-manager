@@ -43,12 +43,14 @@ dsh-skill-manager/
 │   └── client/
 │       ├── index.ts        # 客户端入口
 │       └── panel.tsx       # 技能管理面板
-└── test/
-    └── smoke.mjs           # 冒烟测试
+├── test/
+│   └── smoke.mjs           # 冒烟测试
 └── demo/
     ├── server.mjs          # 独立试跑服务（挂载真实路由）
+    ├── reset.mjs           # 用 seed 重置试跑数据
     ├── index.html          # 简易管理界面
-    └── fixtures/           # 示例技能数据（可随便改、随便删）
+    ├── seed/               # 只读模板：示例技能（进仓库）
+    └── fixtures/           # 运行时数据（由 seed 生成，已 gitignore）
 ```
 
 ## 本地试跑（不依赖 DSH）
@@ -61,8 +63,15 @@ npm run demo        # 会自动先 npm run build
 # → http://127.0.0.1:3081
 ```
 
-- 数据来自 `demo/fixtures`：`.dsh/skills`、`.agents/skills`、`project/.dsh/skills`、`custom-skills` 各放了一个示例技能，另有一个运行时注册的 `runtime-demo` 用来演示 provider 级开关。
+- 数据来自 `demo/fixtures`，第一次运行时由 `demo/seed` 自动生成：`.dsh/skills`、`.agents/skills`、`project/.dsh/skills`、`custom-skills` 各放了一个示例技能，另有一个运行时注册的 `runtime-demo` 用来演示 provider 级开关。
 - 界面里的启用/禁用、编辑、新建、导入、删除都是**真实写操作**，会直接改写这些 `SKILL.md` 或移入 `.trash`，刷新页面即可看到变化。
+- 玩坏了想回到初始状态：
+
+  ```bash
+  npm run demo:reset    # 用 demo/seed 覆盖 demo/fixtures，seed 本身不会被改动
+  ```
+
+  服务运行中也可以直接执行，刷新页面就是干净的 6 个示例技能。
 - 想换一套数据：`DEMO_ROOT=/path/to/your HOME npm run demo`；换端口用 `PORT=3099 npm run demo`。
 - 服务只监听 `127.0.0.1`，与插件的回环访问限制一致。
 

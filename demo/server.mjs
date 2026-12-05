@@ -6,11 +6,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRoutes } from "../dist/routes.js";
 import { ProviderToggles } from "../dist/provider-toggles.js";
+import { ensureFixtures } from "./reset.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixtures = process.env.DEMO_ROOT
   ? path.resolve(process.env.DEMO_ROOT)
-  : path.join(here, "fixtures");
+  : ensureFixtures();
 
 const port = Number(process.env.PORT ?? 3081);
 const host = "127.0.0.1";
