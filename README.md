@@ -1,0 +1,65 @@
+# dsh-skill-manager（技能管理大全）
+
+DSH 技能中心：按来源分级浏览全部 skill，支持启用/禁用模型调用、创建、导入、编辑、删除（删除进可恢复回收站）。
+
+> 基于 `zhu1090093659/dsh-web` / `@linxin666/dsh-client-ui-skill-explorer` 的公开架构二次开发，请遵循上游 LICENSE。
+
+## 功能
+
+- 按来源分级：bundled / project / user / custom / runtime
+- 搜索 + 启用状态过滤 + 来源折叠，偏好存 localStorage
+- 本地文件技能启停改写 `disable-model-invocation`
+- 插件技能启停写入 `$DSH_HOME/dsh-skill-manager/provider-toggles.json`
+- 创建 / 导入（目录一层扫描，只新建不覆盖，rank 裁决）/ 编辑 / 删除入 `.trash`
+
+## 目录结构
+
+```
+dsh-skill-manager/
+├── package.json
+├── tsconfig.json
+├── .gitignore
+├── README.md
+├── src/
+│   ├── frontmatter.ts      # 轻量 frontmatter 解析
+│   ├── http.ts             # 请求体读取与 JSON 窄化
+│   ├── loopback.ts         # 回环访问判定
+│   ├── access.ts           # 回环守卫薄封装
+│   ├── provider-toggles.ts # 插件技能启停状态持久化
+│   ├── collect.ts          # 汇总各来源技能与排序
+│   ├── import.ts           # 目录扫描导入
+│   ├── routes.ts           # HTTP 路由
+│   ├── index.ts            # 插件入口
+│   └── client/
+│       ├── index.ts        # 客户端入口
+│       └── panel.tsx       # 技能管理面板
+└── test/
+    └── smoke.mjs           # 冒烟测试
+```
+
+## 构建与安装
+
+```bash
+pnpm install
+pnpm build
+dsh plugin --profile web add link:$(pwd)
+```
+
+重启 `dsh web`，侧边栏出现「技能管理大全」。
+
+## 验证
+
+```bash
+curl -s http://127.0.0.1:3080/api/dsh-skill-manager/health
+pnpm smoke
+```
+
+## API
+
+`/api/dsh-skill-manager/` 下：`list` `read` `set-enabled` `set-provider-enabled` `update` `create` `import` `delete` `health`。默认仅回环访问。
+
+## 已知限制
+
+- 插件技能开关是**面板视图决策**，不卸载宿主注册表。
+- 纯运行时技能无写控件。
+- Frontmatter 为轻量解析，复杂 YAML 请用官方 provider。

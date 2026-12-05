@@ -1,0 +1,30 @@
+{
+  "name": "dsh-skill-manager",
+  "version": "0.1.0",
+  "description": "技能管理大全：按来源分级浏览、启停、创建、导入、编辑、删除 DSH 技能",
+  "type": "module",
+  "platform": "web",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./client": { "types": "./dist/client/index.d.ts", "default": "./dist/client/index.js" }
+  },
+  "dsh": { "client": { "platform": "web", "inject": ["slots", "locale"] } },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "smoke": "node test/smoke.mjs"
+  },
+  "peerDependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}
