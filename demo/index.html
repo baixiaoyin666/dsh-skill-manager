@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>技能管理大全 · 本地试跑</title>
+<style>
+  :root { color-scheme: dark; --bg:#0f1115; --panel:#151922; --line:#262b36; --tx:#e6e9ee; --dim:#9aa4b2; --acc:#6f8cff; --ok:#3ecf8e; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--tx); font:14px/1.6 ui-sans-serif,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  header { padding:20px 24px 8px; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { color:var(--dim); font-size:12px; }
+  main { padding:8px 24px 48px; max-width:1080px; }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 18px; }
+  input, select, textarea, button { font:inherit; color:var(--tx); background:#1b202b; border:1px solid var(--line); border-radius:8px; padding:7px 10px; }
+  input:focus, select:focus, textarea:focus { outline:1px solid var(--acc); }
+  button { cursor:pointer; }
+  button.primary { background:var(--acc); border-color:var(--acc); color:#0b1020; font-weight:600; }
+  button.ghost { background:transparent; }
+  button.danger { border-color:#5c2b31; color:#ff8b8b; background:transparent; }
+  .group { margin:18px 0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel); }
+  .group > h2 { margin:0; padding:10px 14px; font-size:13px; font-weight:600; background:#12161f; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; }
+  .group > h2 span { color:var(--dim); font-weight:400; font-size:12px; }
+  .row { display:flex; gap:12px; align-items:flex-start; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .row:last-child { border-bottom:0; }
+  .row .meta { flex:1; min-width:0; }
+  .row .name { font-weight:600; }
+  .row .desc { color:var(--dim); font-size:12px; margin-top:2px; word-break:break-word; }
+  .row .tags { margin-top:6px; display:flex; gap:6px; flex-wrap:wrap; }
+  .tag { font-size:11px; padding:1px 7px; border:1px solid var(--line); border-radius:999px; color:var(--dim); }
+  .tag.on { color:var(--ok); border-color:#1f5a44; }
+  .row .ops { display:flex; gap:6px; flex-shrink:0; }
+  .empty { color:var(--dim); padding:18px 14px; }
+  dialog { border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--tx); width:min(720px,92vw); padding:0; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  .dlg-head { padding:14px 16px; border-bottom:1px solid var(--line); font-weight:600; }
+  .dlg-body { padding:14px 16px; display:grid; gap:10px; }
+  .dlg-foot { padding:12px 16px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:8px; }
+  textarea { min-height:220px; resize:vertical; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; }
+  .field { display:grid; gap:4px; }
+  .field label { font-size:12px; color:var(--dim); }
+  .hint { color:var(--dim); font-size:12px; }
+  #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#1b202b; border:1px solid var(--line); border-radius:10px; padding:8px 14px; opacity:0; transition:.2s; pointer-events:none; }
+  #toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>技能管理大全 · 本地试跑</h1>
+  <div class="sub">复用插件真实路由（<code>/api/dsh-skill-manager/*</code>），数据来自 <code>demo/fixtures</code>，改动会真实写回这些 SKILL.md。</div>
+</header>
+<main>
+  <div class="toolbar">
+    <input id="q" placeholder="搜索名称或描述">
+    <select id="src"><option value="">全部来源</option></select>
+    <button class="ghost" id="reload">刷新</button>
+    <button class="ghost" id="openCreate">新建技能</button>
+    <button class="ghost" id="openImport">导入目录</button>
+  </div>
+  <div id="list"></div>
+</main>
+
+<dialog id="editDlg">
+  <form method="dialog">
+    <div class="dlg-head" id="editTitle">编辑技能</div>
+    <div class="dlg-body">
+      <div class="field"><label>description</label><input id="eDesc"></div>
+      <div class="field"><label>when-to-use</label><input id="eWhen"></div>
+      <div class="field"><label>正文（SKILL.md 的 markdown 部分）</label><textarea id="eBody"></textarea></div>
+      <div class="hint">保存会重写该技能的 SKILL.md，frontmatter 其他字段保留。</div>
+    </div>
+    <div class="dlg-foot">
+      <button value="cancel" class="ghost">取消</button>
+      <button value="save" class="primary" id="editSave">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="createDlg">
+  <form method="dialog">
+    <div class="dlg-head">新建技能</div>
+    <div class="dlg-body">
+      <div class="field"><label>名称（小写字母/数字/连字符）</label><input id="cName" placeholder="my-skill"></div>
+      <div class="field"><label>description</label><input id="cDesc" placeholder="一句话说明"></div>
+      <div class="field"><label>作用域</label>
+        <select id="cScope"><option value="user">用户级（fixtures/.dsh/skills）</option><option value="project">项目级（fixtures/project/.dsh/skills）</option></select>
+      </div>
+      <div class="field"><label>正文</label><textarea id="cBody" placeholder="技能内容…"></textarea></div>
+    </div>
+    <div class="dlg-foot">
+      <button value="cancel" class="ghost">取消</button>
+      <button value="ok" class="primary" id="createSave">创建</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="importDlg">
+  <form method="dialog">
+    <div class="dlg-head">从目录导入</div>
+    <div class="dlg-body">
+      <div class="field"><label>源目录（服务端一层扫描，含 SKILL.md 的子目录才会被识别）</label><input id="iDir" placeholder="/absolute/path/to/skills"></div>
+      <div class="field"><label>导入到</label>
+        <select id="iScope"><option value="user">用户级</option><option value="project">项目级</option></select>
+      </div>
+      <div class="hint">只新建、不覆盖；同名冲突按来源 rank 裁决。</div>
+    </div>
+    <div class="dlg-foot">
+      <button value="cancel" class="ghost">取消</button>
+      <button value="ok" class="primary" id="importSave">导入</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+const API = "/api/dsh-skill-manager";
+let state = { skills: [], editing: null };
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+async function api(path, init) {
+  const res = await fetch(API + path, init);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+const GROUP_TITLES = {
+  bundled: "系统自带", project: "项目级技能", user: "用户级技能",
+  custom: "自定义目录", runtime: "运行时注册", "provider-file": "插件注册",
+};
+
+function render() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const src = document.getElementById("src").value;
+  const list = document.getElementById("list");
+  const items = state.skills.filter(s => {
+    if (src && s.source !== src) return false;
+    if (!q) return true;
+    return (s.name + " " + (s.description || "")).toLowerCase().includes(q);
+  });
+  if (!items.length) { list.innerHTML = '<div class="group"><div class="empty">没有匹配的技能</div></div>'; return; }
+  const groups = {};
+  for (const s of items) (groups[s.source] ||= []).push(s);
+  list.innerHTML = Object.entries(groups).map(([key, arr]) => `
+    <section class="group">
+      <h2>${GROUP_TITLES[key] || key}<span>${arr.length} 个</span></h2>
+      ${arr.map(s => row(s)).join("")}
+    </section>`).join("");
+}
+
+function row(s) {
+  const on = s.modelInvocable;
+  const writable = s.marker === "file";
+  return `<div class="row">
+    <div class="meta">
+      <div class="name">${esc(s.name)}</div>
+      <div class="desc">${esc(s.description || "（无 description）")}</div>
+      <div class="tags">
+        <span class="tag ${on ? "on" : ""}">${on ? "模型可调用" : "已禁用"}</span>
+        <span class="tag">${s.source}</span>
+        ${s.provider ? `<span class="tag">provider: ${esc(s.provider)}</span>` : ""}
+        ${s.path ? `<span class="tag">${esc(s.path)}</span>` : ""}
+      </div>
+    </div>
+    <div class="ops">
+      <button class="ghost" data-act="toggle" data-name="${esc(s.name)}" data-path="${esc(s.path || "")}" data-marker="${s.marker}" data-on="${on}">${on ? "禁用" : "启用"}</button>
+      ${writable ? `<button class="ghost" data-act="edit" data-name="${esc(s.name)}" data-path="${esc(s.path)}">编辑</button>
+      <button class="danger" data-act="del" data-name="${esc(s.name)}" data-path="${esc(s.path)}">删除</button>` : ""}
+    </div>
+  </div>`;
+}
+
+function esc(v) { return String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+async function load() {
+  const data = await api("/list");
+  state.skills = data.skills || [];
+  const srcSel = document.getElementById("src");
+  const cur = srcSel.value;
+  const keys = [...new Set(state.skills.map(s => s.source))];
+  srcSel.innerHTML = '<option value="">全部来源</option>' + keys.map(k => `<option value="${k}">${GROUP_TITLES[k] || k}</option>`).join("");
+  srcSel.value = cur;
+  render();
+}
+
+document.getElementById("list").addEventListener("click", async (ev) => {
+  const btn = ev.target.closest("button[data-act]");
+  if (!btn) return;
+  const { act, name, path, marker, on } = btn.dataset;
+  try {
+    if (act === "toggle") {
+      if (marker === "provider-file") {
+        const s = state.skills.find(x => x.name === name && x.marker === marker);
+        await api("/set-provider-enabled", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ provider: s.provider, name, enabled: on !== "true" }) });
+      } else {
+        await api("/set-enabled", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, path, enabled: on !== "true" }) });
+      }
+      toast("已切换：" + name);
+    } else if (act === "del") {
+      await api("/delete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, path }) });
+      toast("已移入 .trash：" + name);
+    } else if (act === "edit") {
+      const d = await api(`/read?name=${encodeURIComponent(name)}&path=${encodeURIComponent(path)}`);
+      state.editing = { name, path };
+      document.getElementById("editTitle").textContent = "编辑： " + name;
+      document.getElementById("eDesc").value = d.description || "";
+      document.getElementById("eWhen").value = d.whenToUse || "";
+      document.getElementById("eBody").value = d.body || "";
+      document.getElementById("editDlg").showModal();
+      return;
+    }
+    await load();
+  } catch (e) { toast("失败：" + e.message); }
+});
+
+document.getElementById("editSave").addEventListener("click", async (ev) => {
+  ev.preventDefault();
+  const { name, path } = state.editing || {};
+  try {
+    await api("/update", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name, path,
+        description: document.getElementById("eDesc").value,
+        whenToUse: document.getElementById("eWhen").value,
+        content: document.getElementById("eBody").value,
+      }),
+    });
+    document.getElementById("editDlg").close();
+    toast("已保存：" + name);
+    await load();
+  } catch (e) { toast("失败：" + e.message); }
+});
+
+document.getElementById("openCreate").addEventListener("click", () => document.getElementById("createDlg").showModal());
+document.getElementById("createSave").addEventListener("click", async (ev) => {
+  ev.preventDefault();
+  try {
+    await api("/create", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name: document.getElementById("cName").value.trim(),
+        description: document.getElementById("cDesc").value,
+        scope: document.getElementById("cScope").value,
+        content: document.getElementById("cBody").value,
+      }),
+    });
+    document.getElementById("createDlg").close();
+    toast("已创建");
+    await load();
+  } catch (e) { toast("失败：" + e.message); }
+});
+
+document.getElementById("openImport").addEventListener("click", () => document.getElementById("importDlg").showModal());
+document.getElementById("importSave").addEventListener("click", async (ev) => {
+  ev.preventDefault();
+  try {
+    const r = await api("/import", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ dir: document.getElementById("iDir").value.trim(), scope: document.getElementById("iScope").value }),
+    });
+    document.getElementById("importDlg").close();
+    toast(`导入完成：新建 ${r.created?.length ?? 0}，跳过 ${r.skipped?.length ?? 0}`);
+    await load();
+  } catch (e) { toast("失败：" + e.message); }
+});
+
+document.getElementById("q").addEventListener("input", render);
+document.getElementById("src").addEventListener("change", render);
+document.getElementById("reload").addEventListener("click", () => load().then(() => toast("已刷新")).catch(e => toast("失败：" + e.message)));
+
+load().catch(e => { document.getElementById("list").innerHTML = '<div class="group"><div class="empty">加载失败：' + esc(e.message) + '</div></div>'; });
+</script>
+</body>
+</html>

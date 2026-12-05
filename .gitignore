@@ -6,3 +6,4 @@ build/
 .env.*
 .DS_Store
 .trash/
+demo/fixtures/.dsh/dsh-skill-manager/

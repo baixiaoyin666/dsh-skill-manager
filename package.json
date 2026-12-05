@@ -28,7 +28,8 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "smoke": "node test/smoke.mjs"
+    "smoke": "node test/smoke.mjs",
+    "demo": "npm run build && node demo/server.mjs"
   },
   "peerDependencies": {
     "react": "^18.3.1",

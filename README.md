@@ -45,7 +45,26 @@ dsh-skill-manager/
 │       └── panel.tsx       # 技能管理面板
 └── test/
     └── smoke.mjs           # 冒烟测试
+└── demo/
+    ├── server.mjs          # 独立试跑服务（挂载真实路由）
+    ├── index.html          # 简易管理界面
+    └── fixtures/           # 示例技能数据（可随便改、随便删）
 ```
+
+## 本地试跑（不依赖 DSH）
+
+只想看效果、还没有 `dsh web` 实例时，可以直接跑独立 demo：它把插件真实的 `createRoutes` 挂到一个本地 HTTP 服务上，界面走的是同一套 `/api/dsh-skill-manager/*` 接口。
+
+```bash
+npm install
+npm run demo        # 会自动先 npm run build
+# → http://127.0.0.1:3081
+```
+
+- 数据来自 `demo/fixtures`：`.dsh/skills`、`.agents/skills`、`project/.dsh/skills`、`custom-skills` 各放了一个示例技能，另有一个运行时注册的 `runtime-demo` 用来演示 provider 级开关。
+- 界面里的启用/禁用、编辑、新建、导入、删除都是**真实写操作**，会直接改写这些 `SKILL.md` 或移入 `.trash`，刷新页面即可看到变化。
+- 想换一套数据：`DEMO_ROOT=/path/to/your HOME npm run demo`；换端口用 `PORT=3099 npm run demo`。
+- 服务只监听 `127.0.0.1`，与插件的回环访问限制一致。
 
 ## 构建与安装
 
