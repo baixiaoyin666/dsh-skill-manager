@@ -62,6 +62,20 @@ const server = http.createServer(async (req, res) => {
     sendFile(res, path.join(here, "index.html"), "text/html; charset=utf-8");
     return;
   }
+  // 只放出 assets 下的静态图（图标/截图），不允许跳出该目录
+  if (url.pathname.startsWith("/assets/")) {
+    const rel = decodeURIComponent(url.pathname.slice("/assets/".length));
+    const assetsDir = path.join(here, "..", "assets");
+    const target = path.join(assetsDir, rel);
+    if (!target.startsWith(assetsDir + path.sep) || !/\.(png|jpg|jpeg|webp)$/i.test(target)) {
+      res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+      res.end("not found");
+      return;
+    }
+    const type = target.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
+    sendFile(res, target, type);
+    return;
+  }
   try {
     if (await handle(req, res, url.pathname)) return;
   } catch (err) {
