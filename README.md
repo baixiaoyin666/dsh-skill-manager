@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/baixiaoyin666/dsh-skill-manager?style=flat-square&color=blue" alt="License"></a>
-  <a href="https://github.com/baixiaoyin666/dsh-skill-manager/releases"><img src="https://img.shields.io/badge/version-0.1.0-blue?style=flat-square" alt="Version"></a>
+  <a href="https://github.com/baixiaoyin666/dsh-skill-manager/releases"><img src="https://img.shields.io/github/v/release/baixiaoyin666/dsh-skill-manager?style=flat-square&color=blue" alt="Release"></a>
   <a href="https://github.com/baixiaoyin666/dsh-skill-manager/stargazers"><img src="https://img.shields.io/github/stars/baixiaoyin666/dsh-skill-manager?style=flat-square" alt="Stars"></a>
   <img src="https://img.shields.io/badge/DSH-plugin-8a2be2?style=flat-square" alt="DSH plug-in">
   <img src="https://img.shields.io/badge/platform-web-brightgreen?style=flat-square" alt="Platform">
@@ -47,6 +47,9 @@ dsh-skill-manager/
 │       └── panel.tsx       # 技能管理面板
 ├── test/
 │   └── smoke.mjs           # 冒烟测试
+├── scripts/
+│   ├── release.mjs         # 发版：版本号 / tag / Release 一次对齐
+│   └── check-version.mjs   # 校验三处版本是否一致
 └── demo/
     ├── server.mjs          # 独立试跑服务（挂载真实路由）
     ├── reset.mjs           # 用 seed 重置试跑数据
@@ -99,6 +102,26 @@ pnpm smoke
 ## API
 
 `/api/dsh-skill-manager/` 下：`list` `read` `set-enabled` `set-provider-enabled` `update` `create` `import` `delete` `health`。默认仅回环访问。
+
+## 版本与发版
+
+版本号三处必须一致：`package.json`、git tag（`vX.Y.Z`）、GitHub Release。发版脚本一次做完，不用手动对：
+
+```bash
+npm run release 0.2.0      # 改版本号 → tsc 检查 → 提交 → 打 tag → 推送 → 建 Release
+npm run release 0.2.0 --dry-run   # 只校验，不写任何东西
+```
+
+- 工作区不干净会直接拒绝，避免把无关改动裹进发版提交。
+- 版本号没变时（比如首次给已有版本补打 tag），只打 tag、不产生空提交。
+- `--no-push` 只做本地提交与 tag，`--no-release` 跳过 GitHub Release。
+- 随时核对三处是否同步：
+
+  ```bash
+  npm run version:check
+  ```
+
+  README 顶部的版本徽章读的是 GitHub Release（`shields.io/github/v/release`），所以发版后自动跟着变，不用手改。
 
 ## 已知限制
 
