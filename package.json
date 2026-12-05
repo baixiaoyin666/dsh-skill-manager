@@ -17,6 +17,9 @@
     }
   },
   "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "inject": [
@@ -43,5 +46,26 @@
     "@types/react-dom": "^18.3.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/baixiaoyin666/dsh-skill-manager.git"
+  },
+  "homepage": "https://github.com/baixiaoyin666/dsh-skill-manager#readme",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "skill",
+    "skills",
+    "skill-manager"
+  ],
+  "files": [
+    "dist",
+    "src",
+    "cordis.patch.yml",
+    "screenshots.json",
+    "README.md",
+    "NOTICE",
+    "LICENSE"
+  ]
 }

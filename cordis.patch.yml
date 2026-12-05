@@ -1,0 +1,6 @@
+# dsh-skill-manager：通过 `dsh plugin --profile web add <repo>` 挂载。
+# 宿主半区（包默认导出 activate() 返回的 handle）提供 /api/dsh-skill-manager/* 路由；
+# ./client 导出（dsh.client.platform: web）负责注册技能管理面板。
+- insert:
+    - id: dsh-skill-manager
+      name: dsh-skill-manager

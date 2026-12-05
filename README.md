@@ -28,6 +28,8 @@ DSH 技能中心：按来源分级浏览全部 skill，支持启用/禁用模型
 dsh-skill-manager/
 ├── package.json
 ├── tsconfig.json
+├── cordis.patch.yml        # dsh.bundle 挂载清单（dsh plugin add 用）
+├── screenshots.json        # 市场截图声明
 ├── .gitignore
 ├── README.md
 ├── src/
@@ -56,6 +58,8 @@ dsh-skill-manager/
 ## 本地试跑（不依赖 DSH）
 
 只想看效果、还没有 `dsh web` 实例时，可以直接跑独立 demo：它把插件真实的 `createRoutes` 挂到一个本地 HTTP 服务上，界面走的是同一套 `/api/dsh-skill-manager/*` 接口。
+
+![界面](assets/screenshot-1.png)
 
 ```bash
 npm install
