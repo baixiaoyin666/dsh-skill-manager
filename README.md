@@ -109,7 +109,7 @@ pnpm smoke
 
 ```bash
 npm run release 0.2.0      # 改版本号 → tsc 检查 → 提交 → 打 tag → 推送 → 建 Release
-npm run release 0.2.0 --dry-run   # 只校验，不写任何东西
+npm run release -- 0.2.0 --dry-run   # 只校验，不改文件、不提交、不打 tag
 ```
 
 - 工作区不干净会直接拒绝，避免把无关改动裹进发版提交。

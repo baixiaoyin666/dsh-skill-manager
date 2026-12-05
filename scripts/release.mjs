@@ -40,9 +40,19 @@ console.log(`当前版本 ${current} → 目标 ${tag}`);
 
 // 1. 工作区必须干净，否则 commit 会把无关改动裹进发版提交
 const dirty = git("status", "--porcelain");
-if (dirty) fail("工作区不干净，先提交或 stash 再发版：\n" + dirty);
+if (dirty && !dryRun) fail("工作区不干净，先提交或 stash 再发版：\n" + dirty);
+if (dirty && dryRun) console.log("· dry-run 忽略未提交改动");
 
-// 2. 版本号写回 package.json / package-lock.json
+// 2. 构建 + 类型检查，别把跑不起来的版本发出去（放在写版本号之前，dry-run 才真的不动文件）
+console.log("→ tsc --noEmit");
+sh("npx", ["tsc", "--noEmit"]);
+
+if (dryRun) {
+  console.log(`✓ dry-run 通过：${current} → ${target}，未改文件、未提交、未打 tag`);
+  process.exit(0);
+}
+
+// 3. 版本号写回 package.json / package-lock.json
 if (current !== target) {
   pkg.version = target;
   fs.writeFileSync(pkgFile, JSON.stringify(pkg, null, 2) + "\n");
@@ -52,15 +62,6 @@ if (current !== target) {
     if (lock.packages?.[""]?.version) lock.packages[""].version = target;
     fs.writeFileSync(lockFile, JSON.stringify(lock, null, 2) + "\n");
   }
-}
-
-// 3. 构建 + 类型检查，别把跑不起来的版本发出去
-console.log("→ tsc --noEmit");
-sh("npx", ["tsc", "--noEmit"]);
-
-if (dryRun) {
-  console.log(`✓ dry-run 通过，未提交、未打 tag`);
-  process.exit(0);
 }
 
 // 4. 提交 + 打 tag
