@@ -98,7 +98,6 @@ if (!skipRelease) {
       "release", "create", tag,
       "--title", tag,
       "--generate-notes",
-      "--verify-tag",
     ]);
     console.log(`✓ 已发布 Release：${out.split("\n").pop()}`);
   } catch (err) {
