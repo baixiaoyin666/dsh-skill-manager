@@ -39,9 +39,7 @@ rows.push(["最新 git tag", latestTag ?? "（没有 tag）", tagOk]);
 ok &&= tagOk;
 
 // 3. 最新 GitHub Release（没装 gh 或没登录时只提示，不判失败）
-const releaseJson = tryRun("gh", ["release", "view", "--json", "tagName,isLatest", "--jq", "select(.isLatest) | .tagName"]);
-const releaseTag = tryRun("gh", ["release", "list", "--limit", "1", "--json", "tagName", "--jq", ".[0].tagName"]);
-const latestRelease = releaseJson || releaseTag;
+const latestRelease = tryRun("gh", ["api", "repos/{owner}/{repo}/releases/latest", "--jq", ".tag_name"]);
 if (latestRelease === null) {
   rows.push(["GitHub Release", "（gh 不可用或未登录，跳过）", null]);
 } else {
