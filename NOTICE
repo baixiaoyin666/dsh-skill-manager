@@ -1,0 +1,20 @@
+dsh-skill-manager
+Copyright 2026 baixiaoyin666
+
+This product is a derivative work based on dsh-web
+(https://github.com/zhu1090093659/dsh-web), which is licensed under the
+Apache License, Version 2.0. The original architecture of the skill explorer
+panel referenced in the upstream project and the @linxin666/dsh-* plug-in
+family are the work of their respective authors.
+
+Modifications by baixiaoyin666:
+- Re-implemented the skill listing / enable-disable / create / import / edit /
+  delete panel as a standalone DSH plug-in package.
+- Unified the frontend and backend interfaces: the import route accepts
+  { dir, scope } and scans the directory server-side; routes use a shared
+  http.ts helper; collect.ts and import.ts share SOURCE_RANK; access.ts
+  bridges loopback.ts.
+- Rewrote the README and added build, API and limitation documentation.
+
+This NOTICE file is provided in accordance with Section 4 of the Apache
+License, Version 2.0. The full license text is in the LICENSE file.

@@ -2,7 +2,7 @@
 
 DSH 技能中心：按来源分级浏览全部 skill，支持启用/禁用模型调用、创建、导入、编辑、删除（删除进可恢复回收站）。
 
-> 基于 `zhu1090093659/dsh-web` / `@linxin666/dsh-client-ui-skill-explorer` 的公开架构二次开发，请遵循上游 LICENSE。
+> 基于 [`zhu1090093659/dsh-web`](https://github.com/zhu1090093659/dsh-web)（Apache-2.0）的 skill explorer 架构二次开发。本仓库同样采用 **Apache License 2.0**，修改说明见 [NOTICE](NOTICE)。
 
 ## 功能
 
