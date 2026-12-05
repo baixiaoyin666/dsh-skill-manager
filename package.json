@@ -1,6 +1,6 @@
 {
   "name": "dsh-skill-manager",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "技能管理大全：按来源分级浏览、启停、创建、导入、编辑、删除 DSH 技能",
   "license": "Apache-2.0",
   "type": "module",
