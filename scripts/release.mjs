@@ -44,13 +44,30 @@ function fail(msg) {
   process.exit(1);
 }
 
+// gh 2.4.0 的 `release edit` 没有 --notes-file，改说明只能走 REST。
+function releasesApi() {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  const url = typeof pkg.repository === "string" ? pkg.repository : pkg.repository?.url ?? "";
+  const m = url.replace(/\.git$/, "").match(/github\.com[/:]([^/]+)\/([^/]+)/);
+  if (!m) fail("package.json 里没有可解析的 GitHub repository");
+  return `repos/${m[1]}/${m[2]}/releases`;
+}
+
+function updateReleaseNotes(tag, notesFile) {
+  const api = releasesApi();
+  const id = sh("gh", ["api", `${api}/tags/${tag}`, "--jq", ".id"]);
+  const payload = path.join(os.tmpdir(), `release-patch-${tag}.json`);
+  fs.writeFileSync(payload, JSON.stringify({ body: fs.readFileSync(notesFile, "utf8") }), "utf8");
+  sh("gh", ["api", "-X", "PATCH", `${api}/${id}`, "--input", payload]);
+}
+
 // 0. 只重写某个已发布版本的说明：不动代码、不打 tag、不搬运
 if (notesOnly) {
   const tag = notesOnly.startsWith("v") ? notesOnly : `v${notesOnly}`;
   const file = writeNotesFile(tag, notesPrelude);
   console.log(`—— ${tag} 的说明（将写入 GitHub Release）——\n`);
   console.log(fs.readFileSync(file, "utf8"));
-  sh("gh", ["release", "edit", tag, "--notes-file", file]);
+  updateReleaseNotes(tag, file);
   console.log(`✓ 已更新 ${tag} 的 Release 说明`);
   process.exit(0);
 }
@@ -139,7 +156,7 @@ if (!skipRelease) {
     const msg = String(err.stderr || err.message || "");
     if (/already exists|已存在/.test(msg)) {
       try {
-        sh("gh", ["release", "edit", tag, "--notes-file", notesFile]);
+        updateReleaseNotes(tag, notesFile);
         console.log(`- Release ${tag} 已存在，说明已按这一版的新内容覆盖`);
       } catch (e2) {
         console.error(`! Release ${tag} 存在但说明更新失败：${String(e2.stderr || e2.message).trim()}`);
