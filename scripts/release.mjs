@@ -1,16 +1,33 @@
 // 发版：把 package.json / package-lock.json 的版本号、git tag、GitHub Release 对齐。
-// 用法：npm run release 0.2.0
+// 每次发版都会生成一份详细说明（按 feat/fix 分类、列出变更文件、写清怎么升级）。
+// 用法：
+//   npm run release 0.2.0                  # 正常发版
+//   npm run release -- 0.2.0 --dry-run     # 只看校验和说明预览
+//   npm run release -- --notes 说明.md     # 在自动说明前面加一段手写说明
+//   npm run release -- --notes-only v0.2.0 # 只重写某个已发布版本的说明
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { buildNotesForHead, writeNotesFile } from "./release-notes.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
-const dryRun = args.includes("--dry-run");
-const skipRelease = args.includes("--no-release");
-const skipPush = args.includes("--no-push");
-const target = args.find((a) => !a.startsWith("--"));
+const has = (flag) => args.includes(flag);
+const valueOf = (flag) => {
+  const i = args.indexOf(flag);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+
+const dryRun = has("--dry-run");
+const skipRelease = has("--no-release");
+const skipPush = has("--no-push");
+const notesPrelude = valueOf("--notes");
+const notesOnly = valueOf("--notes-only");
+const target = args.filter(
+  (a, i) => !a.startsWith("--") && args[i - 1] !== "--notes" && args[i - 1] !== "--notes-only",
+)[0];
 
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?$/;
 
@@ -25,6 +42,17 @@ function git(...argv) {
 function fail(msg) {
   console.error(`✗ ${msg}`);
   process.exit(1);
+}
+
+// 0. 只重写某个已发布版本的说明：不动代码、不打 tag、不搬运
+if (notesOnly) {
+  const tag = notesOnly.startsWith("v") ? notesOnly : `v${notesOnly}`;
+  const file = writeNotesFile(tag, notesPrelude);
+  console.log(`—— ${tag} 的说明（将写入 GitHub Release）——\n`);
+  console.log(fs.readFileSync(file, "utf8"));
+  sh("gh", ["release", "edit", tag, "--notes-file", file]);
+  console.log(`✓ 已更新 ${tag} 的 Release 说明`);
+  process.exit(0);
 }
 
 if (!target) fail("用法：npm run release <版本号>（例如 0.2.0）");
@@ -48,6 +76,8 @@ console.log("→ tsc --noEmit");
 sh("npx", ["tsc", "--noEmit"]);
 
 if (dryRun) {
+  console.log(`\n—— ${tag} 的说明预览（按 HEAD 与最近 tag 之间算，还没打 tag）——\n`);
+  console.log(buildNotesForHead(tag));
   console.log(`✓ dry-run 通过：${current} → ${target}，未改文件、未提交、未打 tag`);
   process.exit(0);
 }
@@ -92,25 +122,48 @@ if (!skipPush) {
   console.log("- --no-push：跳过推送");
 }
 
-// 6. GitHub Release
+// 6. GitHub Release：说明由提交历史整理，不再用 --generate-notes 的裸标题列表
 if (!skipRelease) {
+  const notesFile = writeNotesFile(tag, notesPrelude);
+  console.log(`\n—— ${tag} 的说明（写进 Release）——\n`);
+  console.log(fs.readFileSync(notesFile, "utf8"));
+
   try {
     const out = sh("gh", [
       "release", "create", tag,
       "--title", tag,
-      "--generate-notes",
+      "--notes-file", notesFile,
     ]);
     console.log(`✓ 已发布 Release：${out.split("\n").pop()}`);
   } catch (err) {
     const msg = String(err.stderr || err.message || "");
     if (/already exists|已存在/.test(msg)) {
-      console.log(`- Release ${tag} 已存在，跳过`);
+      try {
+        sh("gh", ["release", "edit", tag, "--notes-file", notesFile]);
+        console.log(`- Release ${tag} 已存在，说明已按这一版的新内容覆盖`);
+      } catch (e2) {
+        console.error(`! Release ${tag} 存在但说明更新失败：${String(e2.stderr || e2.message).trim()}`);
+      }
     } else {
       console.error(`! Release 创建失败（tag 已推上去了）：${msg.trim().split("\n").pop()}`);
-      console.error(`  可以稍后手动补：gh release create ${tag} --title ${tag} --generate-notes`);
+      console.error(`  说明已生成在 ${notesFile}，可以稍后手动补：gh release create ${tag} --title ${tag} --notes-file ${notesFile}`);
       process.exit(1);
     }
   }
+}
+
+// 7. 预构建包：最新 Release 必须挂着 dsh-skill-manager.tgz，
+//    否则 .../releases/latest/download/dsh-skill-manager.tgz 会 404。
+if (!skipRelease && !has("--no-tarball")) {
+  console.log("→ 构建并打包预构建 tarball");
+  sh("npx", ["tsc"]);
+  const packDir = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-pack-"));
+  const packed = sh("npm", ["pack", "--pack-destination", packDir]).split("\n").pop().trim();
+  const asset = path.join(packDir, "dsh-skill-manager.tgz");
+  fs.renameSync(path.join(packDir, packed), asset);
+  const size = (fs.statSync(asset).size / 1024).toFixed(0);
+  sh("gh", ["release", "upload", tag, asset, "--clobber"]);
+  console.log(`✓ 已上传预构建包 dsh-skill-manager.tgz（${size} KB）`);
 }
 
 console.log(`\n完成：${tag}`);

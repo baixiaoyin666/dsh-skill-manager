@@ -120,13 +120,28 @@ pnpm smoke
 版本号三处必须一致：`package.json`、git tag（`vX.Y.Z`）、GitHub Release。发版脚本一次做完，不用手动对：
 
 ```bash
-npm run release 0.2.0      # 改版本号 → tsc 检查 → 提交 → 打 tag → 推送 → 建 Release
-npm run release -- 0.2.0 --dry-run   # 只校验，不改文件、不提交、不打 tag
+npm run release 0.2.0      # 改版本号 → tsc 检查 → 提交 → 打 tag → 推送 → 建 Release → 传 tarball
+npm run release -- 0.2.0 --dry-run   # 只校验，顺带预览这一版的说明
 ```
 
 - 工作区不干净会直接拒绝，避免把无关改动裹进发版提交。
 - 版本号没变时（比如首次给已有版本补打 tag），只打 tag、不产生空提交。
-- `--no-push` 只做本地提交与 tag，`--no-release` 跳过 GitHub Release。
+- `--no-push` 只做本地提交与 tag，`--no-release` 跳过 GitHub Release，`--no-tarball` 跳过预构建包上传。
+- **每版都会自动写一份详细说明**，不再用 `--generate-notes` 那种只有标题的列表。说明里固定包含：这一版一句话概括、按 `feat`/`fix`/`perf`/`docs` 分类的逐条变更（带短 hash 与提交正文）、变更文件清单（新增/修改/删除计数）、升级命令、发版校验项和与上一版的 diff 链接。来源就是提交历史，所以提交信息要写清「改了什么、为什么」。
+- 想自己补一段人话，写个文件传给 `--notes`，会排在自动清单前面：
+
+  ```bash
+  npm run release -- 0.2.0 --notes 本版说明.md
+  ```
+
+- 已经发出去的版本想改说明（补细节或修正），不用重发版：
+
+  ```bash
+  npm run release -- --notes-only v0.1.3     # 重新生成并覆盖那版的 Release 说明
+  npm run notes v0.1.3                       # 只打印，不推送
+  ```
+
+- 发版最后会 `npm pack` 出 `dsh-skill-manager.tgz` 传到该 Release。文件名**不带版本号**且走 `latest/download/`，所以新版一发布，`.../releases/latest/download/dsh-skill-manager.tgz` 自动指向新包，不会像带版本号的文件名那样在下次发版后 404。
 - 随时核对三处是否同步：
 
   ```bash
