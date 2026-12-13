@@ -3,4 +3,4 @@
 # ./client 导出（dsh.client.platform: web）负责注册技能管理面板。
 - insert:
     - id: dsh-skill-manager
-      name: dsh-skill-manager
+      name: "@baixiaoyin666/dsh-skill-manager"

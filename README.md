@@ -84,7 +84,15 @@ npm run demo        # 会自动先 npm run build
 - 想换一套数据：`DEMO_ROOT=/path/to/your HOME npm run demo`；换端口用 `PORT=3099 npm run demo`。
 - 服务只监听 `127.0.0.1`，与插件的回环访问限制一致。
 
-## 构建与安装
+## 安装
+
+推荐用 Release 附件里的预构建包，不用本地构建（包里已带 `dist/`）：
+
+```bash
+dsh plugin --profile web add -w "https://github.com/baixiaoyin666/dsh-skill-manager/releases/latest/download/dsh-skill-manager.tgz"
+```
+
+从源码安装也可以，但要自己先构建：
 
 ```bash
 pnpm install
@@ -93,6 +101,8 @@ dsh plugin --profile web add link:$(pwd)
 ```
 
 重启 `dsh web`，侧边栏出现「技能管理大全」。
+
+> 包名是 `@baixiaoyin666/dsh-skill-manager`。npm 上另有一个同名的 `dsh-skill-manager`，是别人的项目，与本仓库无关——别装错。
 
 ## 验证
 
