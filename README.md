@@ -165,6 +165,12 @@ npm run market:check          # npm latest / 条目 / icon / tarball
 npm run market:check --full   # 额外拉索引，看市场认到的版本
 ```
 
+发版脚本的第 7.5 步会 `npm publish --access public`（`--no-npm` 可跳过）；没登录 npm 时会打印一行提示而不是失败。登录方式（一次性）：
+
+```bash
+npm login --registry=https://registry.npmjs.org     # 或 npm config set //registry.npmjs.org/:_authToken=<token>
+```
+
 ## 已知限制
 
 - 插件技能开关是**面板视图决策**，不卸载宿主注册表。

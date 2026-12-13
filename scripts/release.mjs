@@ -183,6 +183,23 @@ if (!skipRelease && !has("--no-tarball")) {
   console.log(`✓ 已上传预构建包 dsh-skill-manager.tgz（${size} KB）`);
 }
 
+// 7.5 npm：市场索引只认 npm 包，发版要同时发到 npm（没登录就跳过并提示）
+if (!skipRelease && !has("--no-npm")) {
+  let who = "";
+  try {
+    who = sh("npm", ["whoami", "--registry=https://registry.npmjs.org"]);
+  } catch {
+    who = "";
+  }
+  if (!who) {
+    console.log("- 没登录 npm（registry.npmjs.org），跳过 publish");
+    console.log("  登录后补发一版：npm publish --access public --registry=https://registry.npmjs.org");
+  } else {
+    sh("npm", ["publish", "--access", "public", "--registry=https://registry.npmjs.org"]);
+    console.log(`✓ 已发布 npm：${who} · ${pkg.name}@${pkg.version}`);
+  }
+}
+
 // 8. 市场同步状态：索引只收 npm 包，这里只核对并报告，不阻塞发版
 if (!skipRelease) {
   console.log("→ 核对插件市场链路（npm → registry → 索引）");
