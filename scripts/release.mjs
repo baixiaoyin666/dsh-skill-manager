@@ -183,4 +183,17 @@ if (!skipRelease && !has("--no-tarball")) {
   console.log(`✓ 已上传预构建包 dsh-skill-manager.tgz（${size} KB）`);
 }
 
+// 8. 市场同步状态：索引只收 npm 包，这里只核对并报告，不阻塞发版
+if (!skipRelease) {
+  console.log("→ 核对插件市场链路（npm → registry → 索引）");
+  try {
+    const out = sh("node", ["scripts/market-check.mjs"]);
+    console.log(out);
+  } catch (err) {
+    const out = String(err.stdout || "").trim();
+    console.log(out || String(err.stderr || err.message).trim());
+    console.log("（市场还没跟上这一版，见上面的 ✗ 项）");
+  }
+}
+
 console.log(`\n完成：${tag}`);

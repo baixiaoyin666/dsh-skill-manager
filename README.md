@@ -150,6 +150,21 @@ npm run release -- 0.2.0 --dry-run   # 只校验，顺带预览这一版的说�
 
   README 顶部的版本徽章读的是 GitHub Release（`shields.io/github/v/release`），所以发版后自动跟着变，不用手改。
 
+## 上架 / 市场同步
+
+插件市场（dsh-market 的 Discover、`plugin_market` 工具）读的是 [`awesome-dsh-plugin`](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 生成的索引 `https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json`。这条链路上有三道门，缺一道市场里就看不到这一版：
+
+1. **条目**：`data/plugins/<owner>__<repo>.yml` 合并进列表（投稿 PR）。
+2. **npm 包**：索引里的 8000 多条全是 npm 版本，`versions[].source.type` 全是 `npm`。只挂 GitHub 的条目会出现在网站上，但进不了索引，也不显示版本。
+3. **归属**：npm 包的 `repository` 必须指回本仓库，市场才把包挂到条目上。
+
+所以「每发一版同步上架」= 发版 + `npm publish`，索引下次构建自动跟上，不需要再提 PR。发版脚本跑完会自动核对一次：
+
+```bash
+npm run market:check          # npm latest / 条目 / icon / tarball
+npm run market:check --full   # 额外拉索引，看市场认到的版本
+```
+
 ## 已知限制
 
 - 插件技能开关是**面板视图决策**，不卸载宿主注册表。
